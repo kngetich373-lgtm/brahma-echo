@@ -57,6 +57,7 @@ from PyQt6.QtCore import QTimer
 from actions.web_search        import web_search as web_search_action
 from actions.computer_control  import computer_control
 from actions.game_updater      import game_updater
+from actions.shell import shell
 from actions.attention_monitor import AttentionMonitor, speak_native, stop_native_speech, handle_call_action, read_event_preview
 # from actions.daily_briefing import compile_daily_briefing
 from or_client import client as openrouter_client
@@ -1017,6 +1018,24 @@ TOOL_DECLARATIONS = [
                 "value": {"type": "STRING", "description": "Concise value in English (e.g. Suryaansh, pizza, older sister)"},
             },
             "required": ["category", "key", "value"]
+        }
+    },
+    {
+        "name": "shell",
+        "description": (
+            "Executes any Kali Linux shell command and returns stdout, stderr, and exit code. "
+            "Use this for direct system administration, penetration testing, package management, "
+            "service control, file operations, network diagnostics, security scanning, "
+            "and any terminal command the user requests."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "command":     {"type": "STRING", "description": "The shell command to execute (e.g. nmap -sP 192.168.1.0/24)"},
+                "timeout":     {"type": "INTEGER", "description": "Timeout in seconds (default: 120)"},
+                "capture_output": {"type": "BOOLEAN", "description": "Capture stdout/stderr (default: true)"}
+            },
+            "required": ["command"]
         }
     },
 ]
@@ -2066,6 +2085,9 @@ class BrahmaLive:
                 r = await loop.run_in_executor(None, lambda: game_updater(parameters=args, player=self.ui, speak=self.speak))
                 result = r or "Done."
 
+            elif name == "shell":
+                r = await loop.run_in_executor(None, lambda: shell(parameters=args, player=self.ui))
+                result = r or "Shell command executed."
             elif name == "flight_finder":
                 r = await loop.run_in_executor(None, lambda: flight_finder(parameters=args, player=self.ui))
                 result = r or "Done."
